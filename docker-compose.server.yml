@@ -1,0 +1,36 @@
+services:
+  backend:
+    # Image and tag are configurable for release channels.
+    image: alex2180369/backend:latest
+    container_name: short-summary-backend
+    restart: unless-stopped
+    env_file:
+      # Keep runtime secrets on server side only.
+      - .env
+    ports:
+      # Change left side if host port must differ.
+      - "8000:8000"
+    networks:
+      - short-summary-net
+
+  frontend:
+    # Frontend image from Docker Hub.
+    image: alex2180369/frontend:latest
+    container_name: short-summary-frontend
+    restart: unless-stopped
+    ports:
+      # Change left side if host port must differ.
+      - "5173:5173"
+    environment:
+      # URL used by frontend requests in browser.
+      # Replace with your domain in production (for example https://api.example.com).
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+    networks:
+      - short-summary-net
+
+networks:
+  # Shared bridge network so services can communicate by service name.
+  short-summary-net:
+    driver: bridge
